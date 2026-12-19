@@ -6,6 +6,8 @@ const {
   calculateSlaDeadline,
   getSlaStatus,
 } = require("../services/incidentRules");
+const { scopeForUser } = require("../services/incidentAccess");
+const { notifyParticipants } = require("../services/notifications");
 
 const INCIDENT_FIELDS = ["title", "description", "category", "impact", "urgency"];
 const STATUSES = ["Open", "In Progress", "Resolved", "Closed"];
@@ -33,12 +35,6 @@ function ensureKeys(body, allowed) {
 
 function ensureObjectId(id, field = "incident ID") {
   if (!mongoose.isObjectIdOrHexString(id)) throw httpError(400, `Invalid ${field}`);
-}
-
-function scopeForUser(user) {
-  if (user.role === "Admin") return {};
-  if (user.role === "Reporter") return { reporter: user._id };
-  return { assignedEngineer: user._id };
 }
 
 async function findVisibleIncident(req) {
@@ -224,6 +220,13 @@ async function assignIncident(req, res, next) {
     incident.assignedEngineer = engineer._id;
     addActivity(incident, "assigned", req.user, `Assigned to ${engineer.name}`);
     await incident.save();
+    await notifyParticipants({
+      incident,
+      type: "assignment",
+      message: `${incident.incidentId} was assigned to ${engineer.name}.`,
+      actor: req.user._id,
+      eventAt: incident.activity[incident.activity.length - 1].createdAt,
+    });
     return res.status(200).json({ status: "success", data: { incident: serializeIncident(incident) } });
   } catch (error) {
     return next(error);
@@ -259,6 +262,15 @@ async function changeIncidentStatus(req, res, next) {
       }
     }
     await incident.save();
+    if (previousStatus !== incident.status) {
+      await notifyParticipants({
+        incident,
+        type: "status",
+        message: `${incident.incidentId} status changed from ${previousStatus} to ${incident.status}.`,
+        actor: req.user._id,
+        eventAt: incident.activity[incident.activity.length - 1].createdAt,
+      });
+    }
     return res.status(200).json({ status: "success", data: { incident: serializeIncident(incident) } });
   } catch (error) {
     return next(error);
@@ -275,6 +287,13 @@ async function addComment(req, res, next) {
     incident.comments.push({ author: req.user._id, body: req.body.body.trim() });
     addActivity(incident, "commented", req.user, "Comment added");
     await incident.save();
+    await notifyParticipants({
+      incident,
+      type: "comment",
+      message: `A new comment was added to ${incident.incidentId}.`,
+      actor: req.user._id,
+      eventAt: incident.activity[incident.activity.length - 1].createdAt,
+    });
     return res.status(201).json({ status: "success", data: { incident: serializeIncident(incident) } });
   } catch (error) {
     return next(error);
@@ -289,7 +308,7 @@ module.exports = {
   deleteIncident,
   getIncident,
   listIncidents,
-  scopeForUser,
   serializeIncident,
+  scopeForUser,
   updateIncident,
 };

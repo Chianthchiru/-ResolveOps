@@ -8,7 +8,10 @@ async function connectDatabase() {
 
   try {
     await mongoose.connect(MONGODB_URI);
-    await mongoose.model("User").init();
+    await Promise.all([
+      mongoose.model("User").init(),
+      mongoose.model("Notification").init(),
+    ]);
     console.log("MongoDB connected");
   } catch (error) {
     const reason = error.code ? `${error.name} (${error.code})` : error.name;

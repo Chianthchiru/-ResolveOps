@@ -30,6 +30,10 @@ const userSchema = new mongoose.Schema({
     default: "Reporter",
     required: true,
   },
+  specializations: {
+    type: [{ type: String, trim: true, maxlength: 60 }],
+    default: [],
+  },
 }, {
   timestamps: true,
   toJSON: {

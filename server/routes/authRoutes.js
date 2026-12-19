@@ -43,10 +43,10 @@ function createAuthRouter() {
     message: { status: "error", message: "Too many authentication attempts; try again later" },
   });
 
-  router.use(authLimiter);
-  router.post("/register", registrationValidation, validate, register);
-  router.post("/login", loginValidation, validate, login);
-  router.get("/me", authenticate, currentUser);
+  const sessionLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, message: { status: "error", message: "Too many session requests; try again later" } });
+  router.post("/register", authLimiter, registrationValidation, validate, register);
+  router.post("/login", authLimiter, loginValidation, validate, login);
+  router.get("/me", sessionLimiter, authenticate, currentUser);
 
   return router;
 }

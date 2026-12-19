@@ -1,16 +1,42 @@
-# React + Vite
+# ResolveOps frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+ResolveOps is an incident and service management interface built with React and Vite. It uses the authenticated API in `server/`; all incident records, dashboard metrics, priority decisions, and SLA statuses come from that API.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Configure the backend by copying `server/.env.example` to `server/.env`, adding your MongoDB URI and a JWT secret of at least 32 characters, then start the server from the repository root:
 
-## React Compiler
+   ```sh
+   cd server
+   npm install
+   npm start
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+2. In another terminal, configure and start the frontend from the repository root:
 
-## Expanding the ESLint configuration
+   ```sh
+   cd client
+   npm install
+   copy .env.example .env
+   npm run dev
+   ```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+   The frontend uses `VITE_API_URL`, defaulting to `http://localhost:5000/api`. Set it in `client/.env` if the API runs elsewhere. Restart Vite after changing environment values.
+
+3. Open the Vite URL shown in the terminal and register a Reporter account or sign in. Admin and IT Support Engineer accounts must be provisioned by an administrator; public registration always creates a Reporter.
+
+## Supported workflows
+
+The client uses the existing authenticated API for role-scoped incident search, creation, comments, permitted updates, status changes, and Admin deletion. The Command Center shows database-derived date-filtered metrics, operational trends, high-risk incidents, and Admin engineer workload. Incident creation includes explainable rule-based recommendations, TF-IDF duplicate review, and related published knowledge suggestions. The responsive Kanban board uses the existing authorized status API with keyboard-accessible controls and optional drag-and-drop.
+
+Admins can manage engineer specializations, review weighted assignment suggestions, approve assignments, and export both filtered incident data and operational statistics as CSV. Admins and engineers can create knowledge drafts from resolved incidents they can access; publication requires an Admin review. The SLA monitor uses documented deterministic risk rules and authoritative SLA deadlines. Notifications persist in MongoDB, poll while the application is open, and check SLA deadlines when the notification API is accessed; no always-on worker is configured. Profile details remain read-only because the API has no profile update endpoint.
+
+## Checks
+
+Run from the repository root:
+
+```sh
+npm --prefix client run lint
+npm --prefix client run build
+npm --prefix server test
+```
