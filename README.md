@@ -91,8 +91,8 @@ ResolveOps/
 ### Clone the repository
 
 ```bash
-git clone https://github.com/Chianthchiru/-ResolveOps.git
-cd -- -ResolveOps
+git clone https://github.com/Chianthchiru/ResolveOps.git
+cd ResolveOps
 ```
 
 ### Install dependencies
@@ -200,10 +200,12 @@ Generated implementations were reviewed and tested during development. The final
 
 ## Developer
 
-**Chiranth DE**
+**Chiranth D E**
 
 Master of Computer Applications (MCA)
 
 RV Institute of Technology and Management, Bengaluru
 
 Developed for the Frigga Cloud Software Developer Internship Assessment.
+
+[GitHub](https://github.com/Chianthchiru) | [LinkedIn](https://www.linkedin.com/in/chiranthde)
